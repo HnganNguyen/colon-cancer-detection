@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lịch sử phân tích – LungScan AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">
+                <span class="logo-icon">
+                    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="1.5" />
+                        <circle cx="16" cy="16" r="5" fill="currentColor" opacity=".25" />
+                        <path d="M16 6v4M16 22v4M6 16h4M22 16h4" stroke="currentColor" stroke-width="1.5"
+                            stroke-linecap="round" />
+                        <circle cx="16" cy="16" r="2" fill="currentColor" />
+                    </svg>
+                </span>
+                <div>
+                    <span class="logo-title">LungScan AI</span>
+                    <span class="logo-sub">Hỗ trợ phân tích mô bệnh học phổi</span>
+                </div>
+            </div>
+            <nav class="nav">
+                <a href="/" class="nav-link">Phân tích</a>
+                <a href="/history" class="nav-link active">Lịch sử</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="hero-strip">
+        <p class="hero-text">Lịch sử phân tích — 50 ca gần nhất</p>
+    </div>
+
+    <main class="main main--history">
+        <div class="history-header">
+            <h2 class="history-title">Danh sách phân tích</h2>
+            <a href="/" class="btn-back">
+                <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" width="16" height="16">
+                    <path d="M12 5l-5 5 5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+                Phân tích mới
+            </a>
+        </div>
+
+        {% if records %}
+        <div class="history-grid">
+            {% for rec in records %}
+            <div class="hcard hcard--{{ rec.result_type }}">
+                <div class="hcard-img-wrap">
+                    <img src="/static/uploads/{{ rec.filename }}" alt="Ảnh {{ rec.id }}"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
+                    <div class="hcard-no-img">
+                        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" width="32" height="32">
+                            <rect x="4" y="8" width="32" height="24" rx="3" stroke="currentColor" stroke-width="1.5" />
+                            <circle cx="14" cy="17" r="4" stroke="currentColor" stroke-width="1.5" />
+                            <path d="M4 27l9-8 7 6 7-8 9 11" stroke="currentColor" stroke-width="1.5"
+                                stroke-linejoin="round" />
+                        </svg>
+                        <span>Ảnh không khả dụng</span>
+                    </div>
+                </div>
+                <div class="hcard-body">
+                    <div class="hcard-top">
+                        <span class="hcard-id">#{{ rec.id }}</span>
+                        <span class="hcard-type tag-type tag-type--{{ rec.result_type }}">
+                            {% if rec.result_type == 'cancer' %}Ung thư{% else %}Bình thường{% endif %}
+                        </span>
+                    </div>
+                    <p class="hcard-vi">{{ rec.label_vi }}</p>
+                    <p class="hcard-en">{{ rec.label_en }}</p>
+                    <div class="hcard-conf-row">
+                        <span class="hcard-conf-label">Độ tin cậy</span>
+                        <span class="hcard-conf-val">{{ rec.confidence | round(1) }}%</span>
+                    </div>
+                    <div class="hcard-conf-bar-bg">
+                        <div class="hcard-conf-bar-fill" data-width="{{ rec.confidence }}"></div>
+                    </div>
+                    <p class="hcard-date">{{ rec.created_at }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <div class="history-empty">
+            <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" width="64" height="64">
+                <rect x="8" y="12" width="48" height="40" rx="4" stroke="currentColor" stroke-width="1.6" />
+                <path d="M22 32h20M22 40h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                <path d="M22 24h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+            <p>Chưa có lịch sử phân tích nào.</p>
+            <a href="/" class="btn-analyze" style="display:inline-flex;margin-top:1.2rem;">Bắt đầu phân tích</a>
+        </div>
+        {% endif %}
+    </main>
+
+    <footer class="footer">
+        <p>LungScan AI · Công cụ học tập nghiên cứu y khoa · Deep Learning phân loại mô bệnh học phổi</p>
+    </footer>
+
+    <script>
+        document.querySelectorAll('.hcard-conf-bar-fill[data-width]').forEach(function (el) {
+            el.style.width = el.dataset.width + '%';
+        });
+    </script>
+
+</body>
+
+</html>
